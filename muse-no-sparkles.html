@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Muse — Personal News & Editorial</title>
+
+    <!-- Google Fonts: Cormorant Garamond for editorial serif & Plus Jakarta Sans for UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                    },
+                    colors: {
+                        blush: {
+                            50: '#FFF9FB',
+                            100: '#FFF3F7',
+                            200: '#FDE4EE',
+                            300: '#F9CEE0',
+                            400: '#F3A8C7',
+                        },
+                        butter: {
+                            50: '#FFFDF8',
+                            100: '#FDF7E7',
+                            200: '#FBF2DC',
+                            300: '#EEDAB0',
+                            400: '#D4B475',
+                        },
+                        cream: '#FFFDF9',
+                        charcoal: '#2F2A2C',
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            background-color: #FFFDF9;
+            color: #2F2A2C;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #FDE4EE;
+            border-radius: 999px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #F9CEE0;
+        }
+
+        .soft-shadow {
+            box-shadow: 0 10px 30px -10px rgba(243, 168, 199, 0.16), 0 4px 12px -4px rgba(180, 145, 110, 0.06);
+        }
+
+        .hero-gradient {
+            background: linear-gradient(135deg, #FFF3F7 0%, #FDE4EE 55%, #FDF7E7 100%);
+        }
+
+        .pill-active {
+            background: linear-gradient(90deg, #FDE4EE 0%, #F7C6D9 100%);
+            color: #2F2A2C;
+            box-shadow: 0 6px 16px -4px rgba(243, 168, 199, 0.45);
+        }
+
+        .reader-pill {
+            background: #FFFDF8;
+            border: 1px solid #FDE4EE;
+            box-shadow: 0 4px 12px -4px rgba(243, 168, 199, 0.2);
+        }
+
+        .reader-pill:hover {
+            background: #FFF3F7;
+            border-color: #F7C6D9;
+            transform: translateY(-1px);
+        }
+
+        .reader-pill-active {
+            background: linear-gradient(135deg, #FFF3F7 0%, #FDE4EE 100%);
+            border: 1px solid #F7C6D9;
+            color: #2F2A2C;
+            box-shadow: 0 6px 16px -4px rgba(243, 168, 199, 0.42);
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .animate-float {
+            animation: floatSlow 4.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-blush-200 selection:text-charcoal">
+
+    <!-- ===================================================================== -->
+    <!-- 1. ENTRY GATE MODAL (Reader vs Owner)                                 -->
+    <!-- ===================================================================== -->
+    <div id="entry-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-butter-100/75 backdrop-blur-md p-4 transition-opacity duration-300">
+        <div class="bg-white rounded-[28px] max-w-md w-full p-7 sm:p-9 soft-shadow border border-blush-200 relative overflow-hidden">
+            <!-- Soft pastel decorative accents -->
+            <div class="w-32 h-32 rounded-full bg-blush-100/90 blur-2xl absolute -top-10 -right-10 pointer-events-none"></div>
+            <div class="w-28 h-28 rounded-full bg-butter-100 blur-xl absolute -bottom-10 -left-10 pointer-events-none"></div>
+
+            <div class="relative z-10 text-center">
+                <h1 class="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-charcoal mb-2">
+                    Muse
+                </h1>
+                <p class="text-sm text-neutral-500 mb-7 leading-relaxed">
+                    A soft, minimal space for timely news, cultural dispatches, and thoughtful stories. How would you like to enter?
+                </p>
+
+                <!-- Step 1: Role Selection -->
+                <div id="role-choice-view" class="space-y-3">
+                    <button type="button" onclick="enterAsReader()" class="w-full py-3.5 px-5 rounded-2xl bg-blush-100 hover:bg-blush-200 text-charcoal font-semibold text-sm transition flex items-center justify-between group border border-blush-200/80">
+                        <span class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-white flex items-center justify-center text-blush-400 shadow-2xs">
+                                <i data-lucide="book-open" class="w-4 h-4"></i>
+                            </span>
+                            Continue as Reader
+                        </span>
+                        <i data-lucide="arrow-right" class="w-4 h-4 text-blush-400 group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+
+                    <button type="button" onclick="showOwnerPasswordStep()" class="w-full py-3.5 px-5 rounded-2xl bg-butter-50 hover:bg-butter-100 text-charcoal font-medium text-sm transition flex items-center justify-between group border border-butter-200">
+                        <span class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-white flex items-center justify-center text-butter-400 border border-butter-200/70">
+                                <i data-lucide="key-round" class="w-4 h-4"></i>
+                            </span>
+                            Enter as Owner
+                        </span>
+                        <span class="text-xs text-neutral-400 font-normal">Publisher access</span>
+                    </button>
+                </div>
+
+                <!-- Step 2: Owner Password Input (Clean, without hints or credential clues) -->
+                <div id="owner-password-view" class="hidden space-y-4 text-left">
+                    <div>
+                        <label for="owner-password-input" class="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
+                            Owner Password
+                        </label>
+                        <input type="password" id="owner-password-input" placeholder="Enter password"
+                            onkeydown="if(event.key === 'Enter') verifyOwnerPassword()"
+                            class="w-full px-4 py-3 rounded-2xl bg-butter-50 border border-blush-200 focus:border-blush-400 focus:bg-white focus:outline-none text-sm transition">
+                        <p id="password-error" class="hidden text-xs text-rose-500 mt-1.5 flex items-center gap-1">
+                            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Incorrect password. Please try again.
+                        </p>
+                    </div>
+
+                    <div class="flex gap-2.5 pt-1">
+                        <button type="button" onclick="backToRoleChoice()" class="px-4 py-3 rounded-2xl border border-butter-200 text-neutral-500 hover:bg-butter-50 text-sm font-medium transition">
+                            Back
+                        </button>
+                        <button type="button" onclick="verifyOwnerPassword()" class="flex-1 py-3 px-5 rounded-2xl pill-active font-semibold text-sm transition">
+                            Unlock Studio
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 2. MAIN 3-COLUMN EDITORIAL LAYOUT                                     -->
+    <!-- ===================================================================== -->
+    <div class="min-h-screen max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- ============================================================= -->
+            <!-- LEFT NAVIGATION RAIL (Non-sticky so it scrolls up naturally)  -->
+            <!-- ============================================================= -->
+            <aside class="lg:col-span-3 xl:col-span-2 bg-white rounded-[28px] p-5 soft-shadow border border-butter-200/80 flex flex-col justify-between">
+                <div>
+                    <!-- Brand Title ("Muse") -->
+                    <div class="flex items-center gap-3 px-2 mb-7">
+                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blush-300 to-butter-200 flex items-center justify-center text-charcoal shadow-2xs">
+                            <i data-lucide="feather" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <span class="font-serif text-2xl font-bold tracking-tight block leading-none text-charcoal">Muse</span>
+                            <span class="text-[10px] font-semibold tracking-widest uppercase text-blush-400">EDITORIAL</span>
+                        </div>
+                    </div>
+
+                    <!-- Navigation Tabs -->
+                    <div class="mb-2.5 px-2 flex items-center justify-between">
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-neutral-400">Sections</span>
+                        <span id="owner-tab-hint" class="hidden text-[10px] text-blush-400 font-medium">Owner Tabs</span>
+                    </div>
+                    <nav id="category-nav" class="space-y-2">
+                        <!-- Rendered dynamically based on Reader vs Owner mode -->
+                    </nav>
+
+                    <!-- Owner-Only: Add Custom Tab Button -->
+                    <div id="add-tab-wrapper" class="hidden mt-3 px-1">
+                        <button type="button" onclick="openAddTabModal()" class="w-full py-2 px-3 rounded-xl border border-dashed border-blush-300 bg-blush-50/70 hover:bg-blush-100 text-charcoal text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="plus" class="w-3.5 h-3.5 text-blush-400"></i>
+                            Add Custom Tab
+                        </button>
+                    </div>
+
+                    <!-- Owner-Only Publisher Studio Controls -->
+                    <div id="owner-sidebar-tools" class="hidden mt-6 pt-5 border-t border-butter-200/80 space-y-2">
+                        <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-blush-400 mb-2">Publisher Studio</p>
+
+                        <button type="button" onclick="openEditorModal()" class="w-full py-2.5 px-3.5 rounded-2xl pill-active font-semibold text-xs flex items-center gap-2.5 transition">
+                            <i data-lucide="pen-tool" class="w-4 h-4"></i>
+                            Write New Article
+                        </button>
+
+                        <button type="button" onclick="openIdeasModal()" class="w-full py-2.5 px-3.5 rounded-2xl bg-blush-100/70 hover:bg-blush-100 text-charcoal font-medium text-xs flex items-center justify-between transition border border-blush-200/60">
+                            <span class="flex items-center gap-2.5">
+                                <i data-lucide="inbox" class="w-4 h-4 text-blush-400"></i>
+                                Reader Ideas
+                            </span>
+                            <span id="ideas-badge" class="px-2 py-0.5 rounded-full bg-white text-charcoal border border-blush-200 text-[10px] font-bold">0</span>
+                        </button>
+
+                        <button type="button" onclick="openProfileModal()" class="w-full py-2.5 px-3.5 rounded-2xl hover:bg-butter-50 text-neutral-600 font-medium text-xs flex items-center gap-2.5 transition">
+                            <i data-lucide="user-cog" class="w-4 h-4 text-butter-400"></i>
+                            Founder Profile
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mode Switcher at Bottom -->
+                <div class="mt-6 pt-4 border-t border-butter-200/80">
+                    <div class="px-3 py-2 rounded-2xl bg-butter-50 border border-butter-200/80 mb-2 flex items-center justify-between">
+                        <span class="text-xs font-medium text-neutral-600 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-blush-400"></span>
+                            <span id="mode-label">Reader Mode</span>
+                        </span>
+                    </div>
+                    <button type="button" onclick="openEntryModal()" class="w-full py-2.5 px-3.5 rounded-2xl text-xs font-medium text-neutral-500 hover:text-charcoal hover:bg-blush-50 flex items-center gap-2.5 transition">
+                        <i data-lucide="repeat" class="w-4 h-4"></i>
+                        <span id="switch-mode-text">Switch Mode / Owner Login</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- ============================================================= -->
+            <!-- CENTER MAIN EDITORIAL FEED                                    -->
+            <!-- ============================================================= -->
+            <main class="lg:col-span-6 xl:col-span-7 space-y-6">
+
+                <!-- Top Search & Notification Bar -->
+                <div class="flex flex-wrap sm:flex-nowrap items-center gap-3">
+                    <div class="relative flex-1 min-w-[200px]">
+                        <i data-lucide="search" class="w-4 h-4 text-blush-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="search-input" oninput="handleSearch(this.value)" placeholder="Search stories, headlines, or topics..."
+                            class="w-full pl-11 pr-4 py-3 rounded-full bg-white border border-butter-200/80 focus:border-blush-300 focus:outline-none text-sm soft-shadow placeholder:text-neutral-400">
+                    </div>
+
+                    <!-- Notification Bell & Drawer -->
+                    <div class="relative">
+                        <button type="button" onclick="toggleNotificationDrawer()" id="notif-bell-btn" title="Article Notifications" class="px-3.5 py-3 rounded-full bg-white border border-butter-200/80 hover:border-blush-300 soft-shadow text-charcoal flex items-center gap-2 text-xs font-semibold transition">
+                            <span class="relative flex items-center justify-center">
+                                <i data-lucide="bell" class="w-4 h-4 text-blush-400"></i>
+                                <span id="notif-unread-dot" class="hidden w-2 h-2 rounded-full bg-blush-400 absolute -top-0.5 -right-0.5"></span>
+                            </span>
+                            <span id="notif-pill-label" class="hidden sm:inline">Alerts Off</span>
+                        </button>
+
+                        <!-- Notification Dropdown Drawer -->
+                        <div id="notif-drawer" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-3xl p-4 soft-shadow border border-blush-200 z-30">
+                            <div class="flex items-center justify-between pb-3 mb-3 border-b border-butter-200/80">
+                                <div>
+                                    <h4 class="text-xs font-bold text-charcoal">New Article Alerts</h4>
+                                    <p id="notif-drawer-sub" class="text-[11px] text-neutral-400">Alerts when new stories are published</p>
+                                </div>
+                                <button type="button" onclick="toggleReaderSubscription()" id="notif-toggle-btn" class="px-3 py-1.5 rounded-full bg-blush-100 hover:bg-blush-200 text-charcoal text-[11px] font-semibold transition">
+                                    Allow Notifications
+                                </button>
+                            </div>
+                            <div id="notif-history-list" class="space-y-2 max-h-48 overflow-y-auto text-xs text-neutral-500">
+                                <p class="text-center py-3 text-neutral-400 text-[11px]">No new article alerts yet.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Write Button for Owner -->
+                    <button type="button" id="top-write-btn" onclick="openEditorModal()" class="hidden sm:inline-flex items-center gap-2 px-4 py-3 rounded-full pill-active text-xs font-semibold shrink-0">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        New Post
+                    </button>
+                </div>
+
+                <!-- Reader Notification Opt-In Prompt Banner -->
+                <div id="reader-notif-banner" class="hidden bg-blush-100/90 border border-blush-200 rounded-[24px] p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 soft-shadow">
+                    <div class="flex items-start sm:items-center gap-3">
+                        <div class="w-9 h-9 rounded-2xl bg-white flex items-center justify-center text-blush-400 shrink-0 border border-blush-200/70">
+                            <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs sm:text-sm font-semibold text-charcoal">New article notifications</p>
+                            <p class="text-xs text-neutral-500">Would you like to receive a notification whenever a new article is published?</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                        <button type="button" onclick="dismissNotifBanner()" class="px-3.5 py-2 rounded-full text-xs font-medium text-neutral-500 hover:bg-white/70 transition">
+                            Not Now
+                        </button>
+                        <button type="button" onclick="acceptNotifications()" class="px-4 py-2 rounded-full pill-active text-xs font-semibold transition">
+                            Allow Notifications
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Featured Hero Banner Card -->
+                <section id="featured-hero" class="hero-gradient rounded-[32px] p-6 sm:p-8 soft-shadow border border-blush-200/80 relative overflow-hidden">
+                    <div id="hero-content" class="relative z-10 max-w-xl">
+                        <!-- Populated dynamically -->
+                    </div>
+                </section>
+
+                <!-- Feed Header -->
+                <div class="flex items-center justify-between px-1">
+                    <div>
+                        <h2 id="feed-heading" class="font-serif text-2xl font-bold text-charcoal">All Stories</h2>
+                        <p id="feed-subheading" class="text-xs text-neutral-400">Relevant news & editorial dispatches on Muse</p>
+                    </div>
+                    <span id="article-count" class="text-xs font-medium px-3 py-1 rounded-full bg-white border border-butter-200 text-neutral-500">
+                        0 articles
+                    </span>
+                </div>
+
+                <!-- Articles Grid -->
+                <div id="articles-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Article cards rendered dynamically -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="hidden bg-white rounded-[28px] p-12 text-center soft-shadow border border-butter-200">
+                    <div class="w-12 h-12 rounded-2xl bg-blush-100 text-blush-400 flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="feather" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold mb-1">No stories found</h3>
+                    <p class="text-xs text-neutral-400 max-w-xs mx-auto">Try clearing your search or choosing another section tab.</p>
+                </div>
+            </main>
+
+            <!-- ============================================================= -->
+            <!-- RIGHT SIDEBAR (Founder Card, Suggestion Box, Quick Reads)     -->
+            <!-- ============================================================= -->
+            <aside class="lg:col-span-3 space-y-6">
+
+                <!-- 1. Founder Profile Card -->
+                <div class="bg-white rounded-[28px] p-6 soft-shadow border border-butter-200/80">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-[11px] font-bold uppercase tracking-widest text-blush-400">The Founder</span>
+                        <button type="button" id="edit-profile-shortcut" onclick="openProfileModal()" class="hidden text-xs text-neutral-400 hover:text-charcoal flex items-center gap-1 transition">
+                            <i data-lucide="pencil" class="w-3 h-3"></i> Edit
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-3.5 mb-3.5">
+                        <img id="sidebar-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80"
+                            onerror="this.src='https://placehold.co/200x200/FDE4EE/2F2A2C?text=M'"
+                            alt="Founder Avatar" class="w-14 h-14 rounded-full object-cover ring-4 ring-blush-100 shrink-0">
+                        <div>
+                            <h3 id="sidebar-name" class="font-bold text-sm text-charcoal">Claire Moreau</h3>
+                            <p id="sidebar-handle" class="text-xs text-neutral-400">@muse</p>
+                        </div>
+                    </div>
+
+                    <p id="sidebar-bio" class="text-xs text-neutral-500 leading-relaxed mb-4">
+                        Sharing timely news digests, cultural observations, and thoughtful stories in a quiet, pastel corner of the web.
+                    </p>
+
+                    <!-- Social Links Row -->
+                    <div class="pt-3 border-t border-butter-200/80 flex items-center justify-between text-xs text-neutral-400">
+                        <span>Follow Muse</span>
+                        <div class="flex items-center gap-2">
+                            <a href="#top" onclick="showToast('Instagram link ready for your profile')" aria-label="Instagram" class="w-7 h-7 rounded-full bg-blush-50 hover:bg-blush-100 text-blush-400 flex items-center justify-center transition">
+                                <i data-lucide="instagram" class="w-3.5 h-3.5"></i>
+                            </a>
+                            <a href="#top" onclick="showToast('Share link ready for your profile')" aria-label="Share" class="w-7 h-7 rounded-full bg-butter-50 hover:bg-butter-100 text-butter-400 flex items-center justify-center transition">
+                                <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                            </a>
+                            <a href="#top" onclick="showToast('Newsletter dispatch active')" aria-label="Mail" class="w-7 h-7 rounded-full bg-blush-50 hover:bg-blush-100 text-blush-400 flex items-center justify-center transition">
+                                <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Topic Suggestion Box ("What should I cover next?") -->
+                <div class="bg-gradient-to-b from-blush-100/85 to-butter-50 rounded-[28px] p-6 soft-shadow border border-blush-200/80">
+                    <div class="flex items-center gap-2.5 mb-2">
+                        <div class="w-8 h-8 rounded-xl bg-white text-blush-400 flex items-center justify-center shadow-2xs border border-blush-200/60">
+                            <i data-lucide="message-circle-heart" class="w-4 h-4"></i>
+                        </div>
+                        <h3 class="font-serif text-lg font-bold text-charcoal">What should I cover next?</h3>
+                    </div>
+                    <p class="text-xs text-neutral-500 mb-4 leading-relaxed">
+                        Have a relevant story or topic you want me to write about? Send a suggestion to my desk.
+                    </p>
+
+                    <form onsubmit="submitTopicIdea(event)" class="space-y-2.5">
+                        <input type="text" id="idea-sender" placeholder="Your name (optional)"
+                            class="w-full px-3.5 py-2 rounded-xl bg-white/95 border border-blush-200/80 focus:border-blush-400 focus:outline-none text-xs">
+                        <textarea id="idea-text" rows="2" required placeholder="Suggest a topic or news story..."
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-white/95 border border-blush-200/80 focus:border-blush-400 focus:outline-none text-xs resize-none"></textarea>
+                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl pill-active font-semibold text-xs flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                            Send Topic Idea
+                        </button>
+                    </form>
+                    <p id="idea-confirmation" class="hidden text-[11px] text-charcoal font-medium mt-2.5 text-center bg-white/95 py-1.5 px-3 rounded-xl border border-blush-200">
+                        Suggestion sent to Muse!
+                    </p>
+                </div>
+
+                <!-- 3. Trending / Quick Reads List -->
+                <div class="bg-white rounded-[28px] p-6 soft-shadow border border-butter-200/80">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-serif text-lg font-bold text-charcoal">Quick Reads</h3>
+                    </div>
+                    <div id="quick-reads-list" class="space-y-3">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+            </aside>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 3. ARTICLE READER MODAL (Full Prose, Likes & Comments)                -->
+    <!-- ===================================================================== -->
+    <div id="reader-modal" class="hidden fixed inset-0 z-40 bg-charcoal/30 backdrop-blur-xs overflow-y-auto p-4 sm:p-6">
+        <div class="bg-white rounded-[32px] max-w-3xl mx-auto my-4 sm:my-8 soft-shadow border border-butter-200 overflow-hidden">
+            <!-- Top Bar -->
+            <div class="sticky top-0 z-20 bg-white/95 backdrop-blur-md px-6 py-4 border-b border-butter-200/80 flex items-center justify-between">
+                <span id="modal-category-badge" class="px-3 py-1 rounded-full bg-blush-100 text-charcoal text-xs font-semibold">
+                    Category
+                </span>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="modal-like-btn" onclick="toggleCurrentArticleLike()" class="px-3.5 py-1.5 rounded-full bg-blush-50 hover:bg-blush-100 text-charcoal text-xs font-semibold flex items-center gap-1.5 transition border border-blush-200/70">
+                        <i data-lucide="heart" class="w-3.5 h-3.5 text-blush-400"></i>
+                        <span id="modal-like-count">0</span>
+                    </button>
+                    <button type="button" onclick="closeReaderModal()" class="w-8 h-8 rounded-full bg-butter-100 hover:bg-butter-200 flex items-center justify-center text-neutral-600 transition">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Article Content -->
+            <div class="p-6 sm:p-10">
+                <div class="flex items-center gap-2 text-xs text-neutral-400 mb-3">
+                    <span id="modal-date">Dec 11, 2026</span>
+                    <span>•</span>
+                    <span id="modal-read-time">3 min read</span>
+                </div>
+
+                <h1 id="modal-title" class="font-serif text-3xl sm:text-4xl font-bold text-charcoal leading-tight mb-6">
+                    Article Title
+                </h1>
+
+                <div class="rounded-3xl overflow-hidden mb-8 bg-butter-50 aspect-[16/9] border border-butter-200/60">
+                    <img id="modal-cover" src="" onerror="this.src='https://placehold.co/800x450/FDE4EE/2F2A2C?text=Muse'" alt="Article Cover" class="w-full h-full object-cover">
+                </div>
+
+                <div id="modal-body" class="font-serif text-neutral-700 leading-relaxed space-y-4 text-lg sm:text-xl">
+                    <!-- Paragraphs inserted dynamically -->
+                </div>
+
+                <!-- Comments Section -->
+                <div class="mt-12 pt-8 border-t border-butter-200">
+                    <h3 class="font-serif text-2xl font-bold text-charcoal mb-1">Reader Comments</h3>
+                    <p class="text-xs text-neutral-400 mb-5">Leave a note on this story — no account required.</p>
+
+                    <form onsubmit="submitComment(event)" class="bg-butter-50 rounded-2xl p-4 mb-6 space-y-3 border border-butter-200/80">
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input type="text" id="comment-author" placeholder="Your name (optional)"
+                                class="sm:w-1/3 px-3.5 py-2.5 rounded-xl bg-white border border-butter-200 focus:border-blush-300 focus:outline-none text-xs">
+                            <input type="text" id="comment-input" required placeholder="Write a comment..."
+                                class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-butter-200 focus:border-blush-300 focus:outline-none text-xs">
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="px-5 py-2 rounded-full pill-active font-semibold text-xs transition">
+                                Post Comment
+                            </button>
+                        </div>
+                    </form>
+
+                    <div id="modal-comments-list" class="space-y-3">
+                        <!-- Comments rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 4. FULL-SCREEN DISTRACTION-FREE WRITING STUDIO (Owner Only)           -->
+    <!-- ===================================================================== -->
+    <div id="editor-modal" class="hidden fixed inset-0 z-50 bg-cream overflow-y-auto">
+        <div class="max-w-4xl mx-auto min-h-screen px-5 sm:px-10 py-6 sm:py-10 flex flex-col">
+            <!-- Studio Header -->
+            <div class="flex items-center justify-between pb-5 mb-6 border-b border-butter-200">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-blush-100 text-blush-400 flex items-center justify-center border border-blush-200/70">
+                        <i data-lucide="feather" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 id="editor-modal-title" class="font-serif text-2xl font-bold text-charcoal leading-none">Write New Article</h3>
+                        <p class="text-[11px] text-neutral-400 mt-1">Muse full-screen writing studio</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeEditorModal()" class="px-4 py-2 rounded-full bg-butter-100 hover:bg-butter-200 text-charcoal text-xs font-semibold flex items-center gap-1.5 transition">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    Close Studio
+                </button>
+            </div>
+
+            <form onsubmit="handleSaveArticle(event)" class="flex-1 flex flex-col space-y-6">
+                <input type="hidden" id="edit-article-id">
+
+                <!-- Title -->
+                <div>
+                    <input type="text" id="edit-title" required placeholder="Article headline..."
+                        class="w-full font-serif text-3xl sm:text-4xl font-bold text-charcoal bg-transparent border-b border-butter-200 focus:border-blush-300 focus:outline-none pb-3 placeholder:text-neutral-300">
+                </div>
+
+                <!-- Category & Hero Pin -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+                    <div>
+                        <label for="edit-category" class="block text-xs font-semibold text-neutral-500 mb-1.5">Section Tab</label>
+                        <select id="edit-category" class="w-full px-4 py-2.5 rounded-2xl bg-white border border-butter-200 focus:border-blush-300 focus:outline-none text-sm">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-2.5 bg-white px-4 py-2.5 rounded-2xl border border-butter-200">
+                        <input type="checkbox" id="edit-featured" class="w-4 h-4 accent-blush-400 rounded">
+                        <label for="edit-featured" class="text-xs font-medium text-charcoal cursor-pointer">
+                            Pin to Featured Hero Banner
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Cover Photo Picker (Photo Album Only) -->
+                <div class="bg-white rounded-3xl p-4 sm:p-5 border border-butter-200/80">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-charcoal">Cover Photo</label>
+                            <p class="text-[11px] text-neutral-400">Pick a photo from your photo album</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="remove-cover-btn" onclick="clearCoverPhoto()" class="hidden px-3 py-1.5 rounded-full bg-butter-100 hover:bg-butter-200 text-neutral-600 text-xs font-medium transition">
+                                Remove
+                            </button>
+                            <label for="edit-cover-file" class="px-4 py-2 rounded-full bg-blush-100 hover:bg-blush-200 text-charcoal text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 border border-blush-200 transition">
+                                <i data-lucide="image-plus" class="w-3.5 h-3.5 text-blush-400"></i>
+                                <span>Choose from Photo Album</span>
+                            </label>
+                            <input type="file" id="edit-cover-file" accept="image/*" onchange="handleCoverFileChange(event)" class="hidden">
+                        </div>
+                    </div>
+
+                    <div class="relative rounded-2xl overflow-hidden border border-butter-200/80 bg-butter-50 h-48 sm:h-60 flex items-center justify-center">
+                        <img id="edit-cover-preview" src="" alt="Cover Preview" class="hidden w-full h-full object-cover">
+                        <div id="edit-cover-placeholder" class="text-center px-4">
+                            <i data-lucide="image" class="w-8 h-8 text-blush-400 mx-auto mb-2"></i>
+                            <p class="text-xs font-medium text-neutral-400">Tap "Choose from Photo Album" to select a cover image</p>
+                        </div>
+                    </div>
+                    <input type="hidden" id="edit-cover">
+                </div>
+
+                <!-- Article Body -->
+                <div class="flex-1 flex flex-col">
+                    <label for="edit-body" class="block text-xs font-semibold text-neutral-500 mb-2">Article Body</label>
+                    <textarea id="edit-body" required rows="14" placeholder="Write your article here... Leave a blank line between paragraphs."
+                        class="w-full flex-1 px-6 py-5 rounded-3xl bg-white border border-butter-200 focus:border-blush-300 focus:outline-none font-serif text-lg leading-relaxed text-charcoal resize-y shadow-2xs"></textarea>
+                </div>
+
+                <!-- Footer Actions -->
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-butter-200">
+                    <button type="button" onclick="closeEditorModal()" class="px-5 py-2.5 rounded-full border border-butter-200 text-xs font-semibold text-neutral-500 hover:bg-butter-50 transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-7 py-2.5 rounded-full pill-active text-xs font-semibold transition">
+                        Publish Article
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 5. ADD CUSTOM TAB MODAL (Owner Only)                                  -->
+    <!-- ===================================================================== -->
+    <div id="add-tab-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-charcoal/30 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-[28px] max-w-sm w-full p-6 soft-shadow border border-blush-200">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-serif text-xl font-bold text-charcoal">Add Custom Tab</h3>
+                <button type="button" onclick="closeAddTabModal()" class="w-8 h-8 rounded-full bg-butter-100 flex items-center justify-center text-neutral-500">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAddCustomTab(event)" class="space-y-4">
+                <div>
+                    <label for="new-tab-name" class="block text-xs font-semibold text-neutral-500 mb-1.5">Tab Name</label>
+                    <input type="text" id="new-tab-name" required maxlength="24" placeholder="e.g. Style, Tech, Notes..."
+                        class="w-full px-4 py-2.5 rounded-2xl bg-butter-50 border border-butter-200 focus:border-blush-300 focus:outline-none text-sm">
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeAddTabModal()" class="px-4 py-2 rounded-full border border-butter-200 text-xs font-semibold text-neutral-500">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-full pill-active text-xs font-semibold">
+                        Add Tab
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 6. FOUNDER PROFILE MODAL (Photo Album Upload Only)                    -->
+    <!-- ===================================================================== -->
+    <div id="profile-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-charcoal/30 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-[32px] max-w-md w-full p-6 sm:p-8 soft-shadow border border-butter-200">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="font-serif text-2xl font-bold text-charcoal">Founder Profile</h3>
+                <button type="button" onclick="closeProfileModal()" class="w-8 h-8 rounded-full bg-butter-100 flex items-center justify-center text-neutral-500">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleSaveProfile(event)" class="space-y-4">
+                <!-- Circular Preview + Photo Album Picker -->
+                <div class="flex items-center gap-4 p-3.5 rounded-2xl bg-butter-50 border border-butter-200/80">
+                    <img id="profile-avatar-preview" src="" alt="Avatar Preview"
+                        onerror="this.src='https://placehold.co/200x200/FDE4EE/2F2A2C?text=M'"
+                        class="w-16 h-16 rounded-full object-cover ring-4 ring-blush-100 shrink-0 bg-white">
+                    <div class="flex-1">
+                        <label class="block text-xs font-semibold text-charcoal mb-1.5">Avatar Photo</label>
+                        <label for="profile-avatar-file" class="px-3.5 py-2 rounded-full bg-blush-100 hover:bg-blush-200 text-charcoal text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 border border-blush-200 transition">
+                            <i data-lucide="image-plus" class="w-3.5 h-3.5 text-blush-400"></i>
+                            <span>Choose from Photo Album</span>
+                        </label>
+                        <input type="file" id="profile-avatar-file" accept="image/*" onchange="handleAvatarFileChange(event)" class="hidden">
+                    </div>
+                </div>
+                <input type="hidden" id="profile-avatar-input">
+
+                <div>
+                    <label for="profile-name-input" class="block text-xs font-semibold text-neutral-500 mb-1">Display Name</label>
+                    <input type="text" id="profile-name-input" required class="w-full px-4 py-2.5 rounded-2xl bg-butter-50 border border-butter-200 focus:border-blush-300 focus:outline-none text-sm">
+                </div>
+
+                <div>
+                    <label for="profile-handle-input" class="block text-xs font-semibold text-neutral-500 mb-1">Handle</label>
+                    <input type="text" id="profile-handle-input" required class="w-full px-4 py-2.5 rounded-2xl bg-butter-50 border border-butter-200 focus:border-blush-300 focus:outline-none text-sm">
+                </div>
+
+                <div>
+                    <label for="profile-bio-input" class="block text-xs font-semibold text-neutral-500 mb-1">Bio</label>
+                    <textarea id="profile-bio-input" rows="3" required class="w-full px-4 py-2.5 rounded-2xl bg-butter-50 border border-butter-200 focus:border-blush-300 focus:outline-none text-sm resize-none"></textarea>
+                </div>
+
+                <!-- Owner Password Change -->
+                <div class="pt-3 border-t border-butter-200/80">
+                    <label for="profile-password-input" class="block text-xs font-semibold text-neutral-500 mb-1">Change Owner Password</label>
+                    <input type="password" id="profile-password-input" placeholder="Leave blank to keep current password"
+                        class="w-full px-4 py-2.5 rounded-2xl bg-butter-50 border border-butter-200 focus:border-blush-300 focus:outline-none text-sm">
+                </div>
+
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeProfileModal()" class="px-5 py-2.5 rounded-full border border-butter-200 text-xs font-semibold text-neutral-500">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 rounded-full pill-active text-xs font-semibold">
+                        Save Profile
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 7. READER TOPIC IDEAS INBOX MODAL (Owner Only)                        -->
+    <!-- ===================================================================== -->
+    <div id="ideas-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-charcoal/30 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-[32px] max-w-lg w-full p-6 sm:p-8 soft-shadow border border-butter-200 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="font-serif text-2xl font-bold text-charcoal">Reader Topic Suggestions</h3>
+                    <p class="text-xs text-neutral-400">Story ideas submitted by your readers</p>
+                </div>
+                <button type="button" onclick="closeIdeasModal()" class="w-8 h-8 rounded-full bg-butter-100 flex items-center justify-center text-neutral-500">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div id="ideas-inbox-list" class="flex-1 overflow-y-auto space-y-3 pr-1">
+                <!-- Ideas rendered dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-24 opacity-0 transition-all duration-300 bg-white border border-blush-200 text-charcoal px-4 py-3 rounded-2xl text-xs font-medium soft-shadow flex items-center gap-2.5 max-w-xs">
+        <span id="toast-message">Saved</span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 8. APPLICATION LOGIC & LOCALSTORAGE PERSISTENCE                     -->
+    <!-- ===================================================================== -->
+    <script>
+        const OWNER_PASSCODE = 'admin';
+
+        const DEFAULT_PROFILE = {
+            name: 'Claire Moreau',
+            handle: '@muse',
+            avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
+            bio: 'Sharing timely news digests, cultural observations, and thoughtful stories in a quiet, pastel corner of the web.'
+        };
+
+        const DEFAULT_CUSTOM_TABS = [];
+
+        const DEFAULT_ARTICLES = [
+            {
+                id: 'muse-1',
+                title: 'Why Calm, Editor-Led Newsletters Are Replacing Endless Feeds',
+                category: 'Trending News',
+                date: 'Dec 11, 2026',
+                readTime: '4 min read',
+                cover: 'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=900&q=80',
+                featured: true,
+                likes: 48,
+                body: `Across the internet, readers are gravitating toward smaller, editor-curated spaces where relevant stories are presented clearly without constant noise.
+
+Instead of chasing every headline at once, a single trusted voice can highlight what is genuinely unfolding and give readers room to think.
+
+Muse is built around that exact rhythm: relevant news, soft aesthetics, and unhurried reading.`,
+                comments: [
+                    { id: 'c-1', author: 'Camille', text: 'Love how calm and easy this is to read compared to regular news sites.', time: '1 hour ago' }
+                ]
+            },
+            {
+                id: 'muse-2',
+                title: 'Creative Studios Lean Into Warm Cream & Blush Visuals for 2027',
+                category: 'Trending News',
+                date: 'Dec 09, 2026',
+                readTime: '3 min read',
+                cover: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=900&q=80',
+                featured: false,
+                likes: 34,
+                body: `Independent writers and digital studios are moving away from stark white grids and harsh contrast in favor of creamy surfaces, butter-soft highlights, and gentle rose tones.
+
+These softer palettes reduce visual fatigue while giving personal publications a recognizable, intimate identity.`,
+                comments: []
+            },
+            {
+                id: 'muse-3',
+                title: 'How Audience Topic Requests Are Shaping Independent Reporting',
+                category: 'Trending News',
+                date: 'Dec 07, 2026',
+                readTime: '4 min read',
+                cover: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=900&q=80',
+                featured: false,
+                likes: 41,
+                body: `Direct reader suggestions have become one of the most helpful sources for timely coverage—surfacing everyday questions and real-world developments that big outlets often overlook.
+
+By keeping topic boxes open and simple, solo publishers can stay closely tuned to what their community actually cares about.`,
+                comments: []
+            }
+        ];
+
+        const DEFAULT_IDEAS = [
+            { id: 'idea-1', sender: 'Nadia', text: 'Would love a piece on how independent creators are building sustainable micro-publications.', date: 'Today' }
+        ];
+
+        // --- Persistent State ---
+        let isOwnerMode = false;
+        let currentCategory = 'All Stories';
+        let searchQuery = '';
+        let activeArticleId = null;
+
+        let ownerPassword = localStorage.getItem('muse_owner_passcode') || OWNER_PASSCODE;
+        let profile = JSON.parse(localStorage.getItem('muse_profile')) || DEFAULT_PROFILE;
+        let customTabs = JSON.parse(localStorage.getItem('muse_custom_tabs')) || DEFAULT_CUSTOM_TABS;
+        let articles = JSON.parse(localStorage.getItem('muse_articles')) || DEFAULT_ARTICLES;
+        let ideas = JSON.parse(localStorage.getItem('muse_ideas')) || DEFAULT_IDEAS;
+        let likedArticles = JSON.parse(localStorage.getItem('muse_liked_ids')) || [];
+        let notifPref = localStorage.getItem('muse_notif_pref') || 'unset'; // 'unset' | 'subscribed' | 'dismissed'
+        let notifHistory = JSON.parse(localStorage.getItem('muse_notif_history')) || [];
+
+        function saveState() {
+            localStorage.setItem('muse_profile', JSON.stringify(profile));
+            localStorage.setItem('muse_custom_tabs', JSON.stringify(customTabs));
+            localStorage.setItem('muse_articles', JSON.stringify(articles));
+            localStorage.setItem('muse_ideas', JSON.stringify(ideas));
+            localStorage.setItem('muse_liked_ids', JSON.stringify(likedArticles));
+            localStorage.setItem('muse_notif_pref', notifPref);
+            localStorage.setItem('muse_notif_history', JSON.stringify(notifHistory));
+        }
+
+        // --- Entry Gate & Mode Switching ---
+        function openEntryModal() {
+            backToRoleChoice();
+            document.getElementById('entry-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function enterAsReader() {
+            isOwnerMode = false;
+            document.getElementById('entry-modal').classList.add('hidden');
+            updateModeUI();
+            if (notifPref === 'unset') {
+                document.getElementById('reader-notif-banner').classList.remove('hidden');
+            }
+            showToast('Welcome to Muse');
+        }
+
+        function showOwnerPasswordStep() {
+            document.getElementById('role-choice-view').classList.add('hidden');
+            document.getElementById('owner-password-view').classList.remove('hidden');
+            document.getElementById('password-error').classList.add('hidden');
+            const input = document.getElementById('owner-password-input');
+            input.value = '';
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function backToRoleChoice() {
+            document.getElementById('owner-password-view').classList.add('hidden');
+            document.getElementById('role-choice-view').classList.remove('hidden');
+        }
+
+        function verifyOwnerPassword() {
+            const val = document.getElementById('owner-password-input').value.trim();
+            if (val === ownerPassword) {
+                isOwnerMode = true;
+                document.getElementById('entry-modal').classList.add('hidden');
+                document.getElementById('reader-notif-banner').classList.add('hidden');
+                updateModeUI();
+                showToast('Publisher Studio unlocked');
+            } else {
+                document.getElementById('password-error').classList.remove('hidden');
+            }
+        }
+
+        function updateModeUI() {
+            const ownerTools = document.getElementById('owner-sidebar-tools');
+            const addTabWrapper = document.getElementById('add-tab-wrapper');
+            const ownerTabHint = document.getElementById('owner-tab-hint');
+            const topWriteBtn = document.getElementById('top-write-btn');
+            const editProfileShortcut = document.getElementById('edit-profile-shortcut');
+            const modeLabel = document.getElementById('mode-label');
+            const switchModeText = document.getElementById('switch-mode-text');
+
+            if (isOwnerMode) {
+                ownerTools.classList.remove('hidden');
+                addTabWrapper.classList.remove('hidden');
+                ownerTabHint.classList.remove('hidden');
+                topWriteBtn.classList.remove('hidden');
+                editProfileShortcut.classList.remove('hidden');
+                modeLabel.textContent = 'Owner Mode';
+                switchModeText.textContent = 'Switch to Reader';
+            } else {
+                ownerTools.classList.add('hidden');
+                addTabWrapper.classList.add('hidden');
+                ownerTabHint.classList.add('hidden');
+                topWriteBtn.classList.add('hidden');
+                editProfileShortcut.classList.add('hidden');
+                modeLabel.textContent = 'Reader Mode';
+                switchModeText.textContent = 'Switch Mode / Owner Login';
+            }
+
+            renderNavigationTabs();
+            renderHero();
+            renderArticles();
+            updateIdeasBadge();
+            updateNotificationUI();
+            lucide.createIcons();
+        }
+
+        // --- Dual Section Tab View (Cute Reader Pills vs. Owner Management View) ---
+        function renderNavigationTabs() {
+            const nav = document.getElementById('category-nav');
+            const fixedTabs = [
+                { name: 'All Stories', icon: 'book-open', custom: false },
+                { name: 'Trending News', icon: 'flame', custom: false }
+            ];
+            const dynamicTabs = customTabs.map(name => ({
+                name,
+                icon: 'heart',
+                custom: true
+            }));
+            const allTabs = [...fixedTabs, ...dynamicTabs];
+
+            if (!isOwnerMode) {
+                // Cute pastel pill tabs for Readers
+                nav.className = 'flex flex-wrap lg:flex-col gap-2';
+                nav.innerHTML = allTabs.map(tab => {
+                    const isActive = currentCategory === tab.name;
+                    return `
+                        <button type="button" onclick="selectCategory('${escapeHtml(tab.name)}')"
+                            class="w-full flex items-center gap-2.5 px-4 py-2.5 rounded-full text-xs font-semibold transition-all text-left ${isActive ? 'reader-pill-active' : 'reader-pill text-neutral-600'}">
+                            <span class="w-6 h-6 rounded-full bg-white flex items-center justify-center text-blush-400 shrink-0 border border-blush-200/60">
+                                <i data-lucide="${tab.icon}" class="w-3.5 h-3.5"></i>
+                            </span>
+                            <span class="truncate">${escapeHtml(tab.name)}</span>
+                        </button>
+                    `;
+                }).join('');
+            } else {
+                // Clean Owner tab layout with delete controls on custom tabs
+                nav.className = 'space-y-1.5';
+                nav.innerHTML = allTabs.map(tab => {
+                    const isActive = currentCategory === tab.name;
+                    return `
+                        <div class="flex items-center gap-1 group">
+                            <button type="button" onclick="selectCategory('${escapeHtml(tab.name)}')"
+                                class="flex-1 flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition text-left ${isActive ? 'pill-active' : 'text-neutral-500 hover:bg-blush-50 hover:text-charcoal'}">
+                                <i data-lucide="${tab.icon}" class="w-4 h-4 shrink-0"></i>
+                                <span class="truncate">${escapeHtml(tab.name)}</span>
+                            </button>
+                            ${tab.custom ? `
+                                <button type="button" onclick="deleteCustomTab('${escapeHtml(tab.name)}')" title="Remove tab"
+                                    class="w-7 h-7 rounded-xl bg-butter-50 hover:bg-rose-50 text-neutral-400 hover:text-rose-500 flex items-center justify-center shrink-0 transition">
+                                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function openAddTabModal() {
+            if (!isOwnerMode) return;
+            document.getElementById('new-tab-name').value = '';
+            document.getElementById('add-tab-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('new-tab-name').focus(), 50);
+            lucide.createIcons();
+        }
+
+        function closeAddTabModal() {
+            document.getElementById('add-tab-modal').classList.add('hidden');
+        }
+
+        function handleAddCustomTab(e) {
+            e.preventDefault();
+            if (!isOwnerMode) return;
+            const raw = document.getElementById('new-tab-name').value.trim();
+            if (!raw) return;
+
+            const lower = raw.toLowerCase();
+            if (lower === 'all stories' || lower === 'trending news' || customTabs.some(t => t.toLowerCase() === lower)) {
+                showToast('Tab already exists');
+                return;
+            }
+
+            customTabs.push(raw);
+            saveState();
+            closeAddTabModal();
+            renderNavigationTabs();
+            lucide.createIcons();
+            showToast(`Added "${raw}" tab`);
+        }
+
+        function deleteCustomTab(tabName) {
+            if (!isOwnerMode) return;
+            customTabs = customTabs.filter(t => t !== tabName);
+            if (currentCategory === tabName) {
+                currentCategory = 'All Stories';
+                document.getElementById('feed-heading').textContent = 'All Stories';
+            }
+            saveState();
+            renderNavigationTabs();
+            renderArticles();
+            lucide.createIcons();
+            showToast(`Removed "${tabName}" tab`);
+        }
+
+        function populateCategorySelect(selectedValue = 'Trending News') {
+            const select = document.getElementById('edit-category');
+            const options = ['Trending News', ...customTabs];
+            select.innerHTML = options.map(opt => `
+                <option value="${escapeHtml(opt)}" ${opt === selectedValue ? 'selected' : ''}>${escapeHtml(opt)}</option>
+            `).join('');
+        }
+
+        // --- Reader Notifications ---
+        function acceptNotifications() {
+            notifPref = 'subscribed';
+            saveState();
+            document.getElementById('reader-notif-banner').classList.add('hidden');
+            updateNotificationUI();
+            showToast('Notifications allowed for new Muse articles');
+        }
+
+        function dismissNotifBanner() {
+            notifPref = 'dismissed';
+            saveState();
+            document.getElementById('reader-notif-banner').classList.add('hidden');
+            updateNotificationUI();
+        }
+
+        function toggleReaderSubscription() {
+            notifPref = notifPref === 'subscribed' ? 'dismissed' : 'subscribed';
+            saveState();
+            document.getElementById('reader-notif-banner').classList.add('hidden');
+            updateNotificationUI();
+            showToast(notifPref === 'subscribed' ? 'New article notifications enabled' : 'New article notifications paused');
+        }
+
+        function toggleNotificationDrawer() {
+            const drawer = document.getElementById('notif-drawer');
+            drawer.classList.toggle('hidden');
+            document.getElementById('notif-unread-dot').classList.add('hidden');
+            updateNotificationUI();
+        }
+
+        function updateNotificationUI() {
+            const pillLabel = document.getElementById('notif-pill-label');
+            const toggleBtn = document.getElementById('notif-toggle-btn');
+            const subText = document.getElementById('notif-drawer-sub');
+            const list = document.getElementById('notif-history-list');
+
+            if (notifPref === 'subscribed') {
+                pillLabel.textContent = 'Alerts On';
+                toggleBtn.textContent = 'Turn Off';
+                toggleBtn.className = 'px-3 py-1.5 rounded-full bg-butter-100 hover:bg-butter-200 text-charcoal text-[11px] font-semibold transition';
+                subText.textContent = 'Alerts active for new articles';
+            } else {
+                pillLabel.textContent = 'Alerts Off';
+                toggleBtn.textContent = 'Allow Notifications';
+                toggleBtn.className = 'px-3 py-1.5 rounded-full pill-active text-[11px] font-semibold transition';
+                subText.textContent = 'Get alerted when new articles publish';
+            }
+
+            if (notifHistory.length === 0) {
+                list.innerHTML = `<p class="text-center py-3 text-neutral-400 text-[11px]">No new article alerts yet.</p>`;
+            } else {
+                list.innerHTML = notifHistory.map(item => `
+                    <div onclick="openReaderModal('${item.articleId}'); document.getElementById('notif-drawer').classList.add('hidden')"
+                        class="p-2.5 rounded-2xl bg-blush-50 hover:bg-blush-100 cursor-pointer border border-blush-200/60 transition">
+                        <p class="font-semibold text-charcoal line-clamp-1">${escapeHtml(item.title)}</p>
+                        <p class="text-[10px] text-neutral-400 mt-0.5">Published • ${escapeHtml(item.time)}</p>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // --- Profile Rendering & Photo Album Upload ---
+        function renderProfile() {
+            document.getElementById('sidebar-avatar').src = profile.avatar;
+            document.getElementById('sidebar-name').textContent = profile.name;
+            document.getElementById('sidebar-handle').textContent = profile.handle;
+            document.getElementById('sidebar-bio').textContent = profile.bio;
+        }
+
+        function openProfileModal() {
+            if (!isOwnerMode) return;
+            document.getElementById('profile-avatar-input').value = profile.avatar;
+            document.getElementById('profile-avatar-preview').src = profile.avatar;
+            document.getElementById('profile-avatar-file').value = '';
+            document.getElementById('profile-name-input').value = profile.name;
+            document.getElementById('profile-handle-input').value = profile.handle;
+            document.getElementById('profile-bio-input').value = profile.bio;
+            document.getElementById('profile-password-input').value = '';
+            document.getElementById('profile-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profile-modal').classList.add('hidden');
+        }
+
+        function handleAvatarFileChange(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            compressImageFile(file, 400, 0.85, (dataUrl) => {
+                document.getElementById('profile-avatar-input').value = dataUrl;
+                document.getElementById('profile-avatar-preview').src = dataUrl;
+            });
+        }
+
+        function handleSaveProfile(e) {
+            e.preventDefault();
+            if (!isOwnerMode) return;
+            profile.avatar = document.getElementById('profile-avatar-input').value.trim() || DEFAULT_PROFILE.avatar;
+            profile.name = document.getElementById('profile-name-input').value.trim();
+            profile.handle = document.getElementById('profile-handle-input').value.trim();
+            profile.bio = document.getElementById('profile-bio-input').value.trim();
+
+            const newPassword = document.getElementById('profile-password-input').value.trim();
+            if (newPassword) {
+                ownerPassword = newPassword;
+                localStorage.setItem('muse_owner_passcode', ownerPassword);
+            }
+
+            saveState();
+            renderProfile();
+            closeProfileModal();
+            showToast(newPassword ? 'Profile and owner password updated' : 'Founder profile updated');
+        }
+
+        // --- Hero & Articles Feed ---
+        function renderHero() {
+            const featured = articles.find(a => a.featured) || articles[0];
+            const heroContainer = document.getElementById('hero-content');
+
+            if (!featured) {
+                heroContainer.innerHTML = `
+                    <span class="inline-block px-3 py-1 rounded-full bg-white/85 text-charcoal text-xs font-semibold mb-3">Muse</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-charcoal mb-2">Your editorial space is ready.</h2>
+                    <p class="text-sm text-neutral-600">Switch to Owner Mode to publish your first article.</p>
+                `;
+                return;
+            }
+
+            heroContainer.innerHTML = `
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/85 text-charcoal text-xs font-semibold mb-3 shadow-2xs">
+                    <span class="w-1.5 h-1.5 rounded-full bg-blush-400"></span>
+                    Featured • ${escapeHtml(featured.category)}
+                </div>
+                <h2 class="font-serif text-2xl sm:text-4xl font-bold text-charcoal leading-tight mb-3">
+                    ${escapeHtml(featured.title)}
+                </h2>
+                <p class="text-xs sm:text-sm text-neutral-600 line-clamp-2 mb-5 leading-relaxed">
+                    ${escapeHtml(featured.body.split('\n')[0])}
+                </p>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button type="button" onclick="openReaderModal('${featured.id}')" class="px-5 py-2.5 rounded-full bg-white hover:bg-butter-50 text-charcoal font-semibold text-xs shadow-2xs transition flex items-center gap-2">
+                        Read More
+                        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-blush-400"></i>
+                    </button>
+                    <span class="text-xs text-neutral-500 font-medium">${escapeHtml(featured.date)} • ${escapeHtml(featured.readTime)}</span>
+                </div>
+            `;
+        }
+
+        function renderArticles() {
+            const grid = document.getElementById('articles-grid');
+            const emptyState = document.getElementById('empty-state');
+            const countLabel = document.getElementById('article-count');
+
+            const filtered = articles.filter(art => {
+                const matchesCat = currentCategory === 'All Stories' || art.category === currentCategory;
+                const q = searchQuery.toLowerCase();
+                const matchesSearch = !q || art.title.toLowerCase().includes(q) || art.body.toLowerCase().includes(q) || art.category.toLowerCase().includes(q);
+                return matchesCat && matchesSearch;
+            });
+
+            countLabel.textContent = `${filtered.length} ${filtered.length === 1 ? 'article' : 'articles'}`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                grid.innerHTML = filtered.map(art => {
+                    const isLiked = likedArticles.includes(art.id);
+                    const excerpt = art.body.split('\n')[0];
+                    const commentCount = Array.isArray(art.comments) ? art.comments.length : 0;
+
+                    return `
+                        <article class="bg-white rounded-[28px] p-4 soft-shadow border border-butter-200/80 flex flex-col justify-between group hover:-translate-y-0.5 transition duration-200">
+                            <div>
+                                <div onclick="openReaderModal('${art.id}')" class="relative rounded-2xl overflow-hidden aspect-[16/10] mb-4 bg-butter-50 cursor-pointer border border-butter-200/50">
+                                    <img src="${art.cover}" onerror="this.src='https://placehold.co/600x380/FDE4EE/2F2A2C?text=Muse'"
+                                        alt="${escapeHtml(art.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                    <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/95 backdrop-blur-xs text-[11px] font-semibold text-charcoal shadow-2xs">
+                                        ${escapeHtml(art.category)}
+                                    </span>
+                                </div>
+
+                                <div class="flex items-center gap-2 text-[11px] text-neutral-400 mb-1.5 px-1">
+                                    <span>${escapeHtml(art.date)}</span>
+                                    <span>•</span>
+                                    <span>${escapeHtml(art.readTime)}</span>
+                                </div>
+
+                                <h3 onclick="openReaderModal('${art.id}')" class="font-serif text-xl font-bold text-charcoal leading-snug mb-2 px-1 cursor-pointer group-hover:text-blush-400 transition">
+                                    ${escapeHtml(art.title)}
+                                </h3>
+
+                                <p class="text-xs text-neutral-500 line-clamp-2 leading-relaxed px-1 mb-4">
+                                    ${escapeHtml(excerpt)}
+                                </p>
+                            </div>
+
+                            <div class="pt-3 border-t border-butter-200/80 flex items-center justify-between px-1">
+                                <button type="button" onclick="openReaderModal('${art.id}')" class="px-4 py-1.5 rounded-full bg-blush-100 hover:bg-blush-200 text-charcoal font-semibold text-xs transition">
+                                    Read More
+                                </button>
+
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="toggleArticleLike('${art.id}')" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-medium transition ${isLiked ? 'bg-blush-100 text-charcoal' : 'text-neutral-400 hover:bg-butter-50'}">
+                                        <i data-lucide="heart" class="w-3.5 h-3.5 ${isLiked ? 'fill-blush-400 text-blush-400' : 'text-blush-400'}"></i>
+                                        <span>${art.likes}</span>
+                                    </button>
+
+                                    <button type="button" onclick="openReaderModal('${art.id}')" title="Comments" class="flex items-center gap-1 px-2 py-1.5 rounded-full text-xs font-medium text-neutral-400 hover:bg-butter-50 transition">
+                                        <i data-lucide="message-circle" class="w-3.5 h-3.5 text-butter-400"></i>
+                                        <span>${commentCount}</span>
+                                    </button>
+
+                                    ${isOwnerMode ? `
+                                        <button type="button" onclick="openEditorModal('${art.id}')" title="Edit Article" class="p-1.5 rounded-full bg-butter-100 hover:bg-butter-200 text-neutral-600 transition">
+                                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                        <button type="button" onclick="deleteArticle('${art.id}')" title="Delete Article" class="p-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-500 transition">
+                                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            }
+
+            renderQuickReads();
+            lucide.createIcons();
+        }
+
+        function renderQuickReads() {
+            const list = document.getElementById('quick-reads-list');
+            const top = [...articles].sort((a, b) => b.likes - a.likes).slice(0, 3);
+            list.innerHTML = top.map((art, idx) => `
+                <div onclick="openReaderModal('${art.id}')" class="flex items-start gap-3 p-2 rounded-2xl hover:bg-blush-50 cursor-pointer transition group">
+                    <span class="w-6 h-6 rounded-lg bg-blush-100 text-charcoal font-serif font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                        0${idx + 1}
+                    </span>
+                    <div>
+                        <h4 class="text-xs font-semibold text-charcoal group-hover:text-blush-400 transition line-clamp-2 leading-snug">
+                            ${escapeHtml(art.title)}
+                        </h4>
+                        <span class="text-[10px] text-neutral-400">${art.likes} likes</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectCategory(cat) {
+            currentCategory = cat;
+            document.getElementById('feed-heading').textContent = cat;
+            renderNavigationTabs();
+            renderArticles();
+            lucide.createIcons();
+        }
+
+        function handleSearch(val) {
+            searchQuery = val.trim();
+            renderArticles();
+        }
+
+        // --- Reader Modal, Likes & Comments ---
+        function openReaderModal(articleId) {
+            const art = articles.find(a => a.id === articleId);
+            if (!art) return;
+            activeArticleId = articleId;
+
+            document.getElementById('modal-category-badge').textContent = art.category;
+            document.getElementById('modal-date').textContent = art.date;
+            document.getElementById('modal-read-time').textContent = art.readTime;
+            document.getElementById('modal-title').textContent = art.title;
+            document.getElementById('modal-cover').src = art.cover;
+
+            const paragraphs = art.body.split('\n').filter(p => p.trim() !== '');
+            document.getElementById('modal-body').innerHTML = paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('');
+
+            updateModalLikeUI();
+            renderModalComments();
+
+            document.getElementById('reader-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        function closeReaderModal() {
+            document.getElementById('reader-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+            activeArticleId = null;
+        }
+
+        function toggleArticleLike(articleId) {
+            const art = articles.find(a => a.id === articleId);
+            if (!art) return;
+
+            const idx = likedArticles.indexOf(articleId);
+            if (idx > -1) {
+                likedArticles.splice(idx, 1);
+                art.likes = Math.max(0, art.likes - 1);
+            } else {
+                likedArticles.push(articleId);
+                art.likes += 1;
+            }
+
+            saveState();
+            renderArticles();
+            if (activeArticleId === articleId) updateModalLikeUI();
+            lucide.createIcons();
+        }
+
+        function toggleCurrentArticleLike() {
+            if (activeArticleId) toggleArticleLike(activeArticleId);
+        }
+
+        function updateModalLikeUI() {
+            const art = articles.find(a => a.id === activeArticleId);
+            if (!art) return;
+            const isLiked = likedArticles.includes(art.id);
+            const btn = document.getElementById('modal-like-btn');
+            document.getElementById('modal-like-count').textContent = art.likes;
+
+            if (isLiked) {
+                btn.className = 'px-3.5 py-1.5 rounded-full bg-blush-200 text-charcoal text-xs font-semibold flex items-center gap-1.5 transition border border-blush-300';
+            } else {
+                btn.className = 'px-3.5 py-1.5 rounded-full bg-blush-50 hover:bg-blush-100 text-charcoal text-xs font-semibold flex items-center gap-1.5 transition border border-blush-200/70';
+            }
+        }
+
+        function renderModalComments() {
+            const art = articles.find(a => a.id === activeArticleId);
+            const list = document.getElementById('modal-comments-list');
+            if (!art || !art.comments || art.comments.length === 0) {
+                list.innerHTML = `<p class="text-xs text-neutral-400 italic py-2">No comments yet. Start the conversation.</p>`;
+                return;
+            }
+
+            list.innerHTML = art.comments.map(c => `
+                <div class="bg-butter-50 rounded-2xl p-4 border border-butter-200/80">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-bold text-charcoal">${escapeHtml(c.author || 'Anonymous')}</span>
+                        <span class="text-[10px] text-neutral-400">${escapeHtml(c.time)}</span>
+                    </div>
+                    <p class="text-xs text-neutral-600 leading-relaxed">${escapeHtml(c.text)}</p>
+                </div>
+            `).join('');
+        }
+
+        function submitComment(e) {
+            e.preventDefault();
+            const art = articles.find(a => a.id === activeArticleId);
+            if (!art) return;
+
+            const authorInput = document.getElementById('comment-author');
+            const textInput = document.getElementById('comment-input');
+            const text = textInput.value.trim();
+            if (!text) return;
+
+            art.comments.unshift({
+                id: 'c-' + Date.now(),
+                author: authorInput.value.trim() || 'Anonymous',
+                text,
+                time: 'Just now'
+            });
+
+            textInput.value = '';
+            saveState();
+            renderModalComments();
+            renderArticles();
+            showToast('Comment posted');
+        }
+
+        // --- Reader Topic Suggestion Box ---
+        function submitTopicIdea(e) {
+            e.preventDefault();
+            const sender = document.getElementById('idea-sender').value.trim() || 'Reader';
+            const text = document.getElementById('idea-text').value.trim();
+            if (!text) return;
+
+            ideas.unshift({
+                id: 'idea-' + Date.now(),
+                sender,
+                text,
+                date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+            });
+
+            document.getElementById('idea-sender').value = '';
+            document.getElementById('idea-text').value = '';
+            saveState();
+            updateIdeasBadge();
+
+            const conf = document.getElementById('idea-confirmation');
+            conf.classList.remove('hidden');
+            setTimeout(() => conf.classList.add('hidden'), 3200);
+        }
+
+        function updateIdeasBadge() {
+            document.getElementById('ideas-badge').textContent = ideas.length;
+        }
+
+        function openIdeasModal() {
+            if (!isOwnerMode) return;
+            const list = document.getElementById('ideas-inbox-list');
+            if (ideas.length === 0) {
+                list.innerHTML = `<p class="text-xs text-neutral-400 text-center py-8">No topic suggestions yet.</p>`;
+            } else {
+                list.innerHTML = ideas.map(item => `
+                    <div class="p-4 rounded-2xl bg-blush-50/75 border border-blush-200 flex items-start justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="text-xs font-bold text-charcoal">${escapeHtml(item.sender)}</span>
+                                <span class="text-[10px] text-neutral-400">• ${escapeHtml(item.date)}</span>
+                            </div>
+                            <p class="text-xs text-neutral-700 leading-relaxed">${escapeHtml(item.text)}</p>
+                        </div>
+                        <button type="button" onclick="deleteIdea('${item.id}')" title="Mark handled" class="p-1.5 rounded-full hover:bg-white text-neutral-400 hover:text-rose-500 transition shrink-0">
+                            <i data-lucide="check" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('ideas-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeIdeasModal() {
+            document.getElementById('ideas-modal').classList.add('hidden');
+        }
+
+        function deleteIdea(id) {
+            ideas = ideas.filter(i => i.id !== id);
+            saveState();
+            updateIdeasBadge();
+            openIdeasModal();
+        }
+
+        // --- Full-Screen Article Writing Studio ---
+        function openEditorModal(articleId = null) {
+            if (!isOwnerMode) return;
+
+            const modalTitle = document.getElementById('editor-modal-title');
+            const idInput = document.getElementById('edit-article-id');
+            const titleInput = document.getElementById('edit-title');
+            const coverInput = document.getElementById('edit-cover');
+            const coverPreview = document.getElementById('edit-cover-preview');
+            const coverPlaceholder = document.getElementById('edit-cover-placeholder');
+            const removeCoverBtn = document.getElementById('remove-cover-btn');
+            const coverFileInput = document.getElementById('edit-cover-file');
+            const featuredInput = document.getElementById('edit-featured');
+            const bodyInput = document.getElementById('edit-body');
+
+            coverFileInput.value = '';
+
+            if (articleId) {
+                const art = articles.find(a => a.id === articleId);
+                if (!art) return;
+                modalTitle.textContent = 'Edit Article';
+                idInput.value = art.id;
+                titleInput.value = art.title;
+                populateCategorySelect(art.category);
+                coverInput.value = art.cover;
+                coverPreview.src = art.cover;
+                coverPreview.classList.remove('hidden');
+                coverPlaceholder.classList.add('hidden');
+                removeCoverBtn.classList.remove('hidden');
+                featuredInput.checked = Boolean(art.featured);
+                bodyInput.value = art.body;
+            } else {
+                modalTitle.textContent = 'Write New Article';
+                idInput.value = '';
+                titleInput.value = '';
+                populateCategorySelect(customTabs[0] || 'Trending News');
+                coverInput.value = '';
+                coverPreview.src = '';
+                coverPreview.classList.add('hidden');
+                coverPlaceholder.classList.remove('hidden');
+                removeCoverBtn.classList.add('hidden');
+                featuredInput.checked = false;
+                bodyInput.value = '';
+            }
+
+            document.getElementById('editor-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        function closeEditorModal() {
+            document.getElementById('editor-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function clearCoverPhoto() {
+            document.getElementById('edit-cover').value = '';
+            document.getElementById('edit-cover-file').value = '';
+            const preview = document.getElementById('edit-cover-preview');
+            preview.src = '';
+            preview.classList.add('hidden');
+            document.getElementById('edit-cover-placeholder').classList.remove('hidden');
+            document.getElementById('remove-cover-btn').classList.add('hidden');
+        }
+
+        function handleCoverFileChange(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            compressImageFile(file, 1100, 0.85, (dataUrl) => {
+                document.getElementById('edit-cover').value = dataUrl;
+                const preview = document.getElementById('edit-cover-preview');
+                preview.src = dataUrl;
+                preview.classList.remove('hidden');
+                document.getElementById('edit-cover-placeholder').classList.add('hidden');
+                document.getElementById('remove-cover-btn').classList.remove('hidden');
+            });
+        }
+
+        function handleSaveArticle(e) {
+            e.preventDefault();
+            if (!isOwnerMode) return;
+
+            const id = document.getElementById('edit-article-id').value;
+            const title = document.getElementById('edit-title').value.trim();
+            const category = document.getElementById('edit-category').value;
+            const cover = document.getElementById('edit-cover').value.trim();
+            const featured = document.getElementById('edit-featured').checked;
+            const body = document.getElementById('edit-body').value.trim();
+
+            if (!cover) {
+                showToast('Please choose a cover photo from your photo album');
+                return;
+            }
+
+            if (featured) {
+                articles.forEach(a => a.featured = false);
+            }
+
+            const words = body.split(/\s+/).length;
+            const readTime = `${Math.max(1, Math.ceil(words / 180))} min read`;
+
+            if (id) {
+                const existing = articles.find(a => a.id === id);
+                if (existing) {
+                    existing.title = title;
+                    existing.category = category;
+                    existing.cover = cover;
+                    existing.featured = featured;
+                    existing.body = body;
+                    existing.readTime = readTime;
+                }
+                showToast('Article updated');
+            } else {
+                const newId = 'muse-' + Date.now();
+                articles.unshift({
+                    id: newId,
+                    title,
+                    category,
+                    date: new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
+                    readTime,
+                    cover,
+                    featured,
+                    likes: 1,
+                    body,
+                    comments: []
+                });
+
+                notifHistory.unshift({
+                    articleId: newId,
+                    title,
+                    time: 'Just now'
+                });
+                document.getElementById('notif-unread-dot').classList.remove('hidden');
+
+                if (notifPref === 'subscribed') {
+                    showToast(`New article published: "${title}"`);
+                } else {
+                    showToast('Article published to Muse');
+                }
+            }
+
+            saveState();
+            closeEditorModal();
+            renderHero();
+            renderArticles();
+            updateNotificationUI();
+        }
+
+        function deleteArticle(id) {
+            if (!isOwnerMode) return;
+            articles = articles.filter(a => a.id !== id);
+            saveState();
+            renderHero();
+            renderArticles();
+            showToast('Article deleted');
+        }
+
+        // --- Helpers ---
+        function compressImageFile(file, maxDim, quality, callback) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height) {
+                        if (width > maxDim) {
+                            height = Math.round((height * maxDim) / width);
+                            width = maxDim;
+                        }
+                    } else {
+                        if (height > maxDim) {
+                            width = Math.round((width * maxDim) / height);
+                            height = maxDim;
+                        }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    callback(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3200);
+        }
+
+        // --- Initialize App ---
+        window.addEventListener('DOMContentLoaded', () => {
+            renderProfile();
+            renderNavigationTabs();
+            renderHero();
+            renderArticles();
+            updateIdeasBadge();
+            updateNotificationUI();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
